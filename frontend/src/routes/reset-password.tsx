@@ -35,9 +35,11 @@ function Reset() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md p-8 bg-card border-border">
-        <h1 className="text-2xl font-extrabold tracking-tight text-center mb-6">
-          <span className="text-primary">ASTRO</span><span>TUR</span>
-        </h1>
+        <img
+          src="/logo-grupo-astrotur.png"
+          alt="Grupo Astrotur"
+          className="mx-auto mb-6 h-20 w-full max-w-[220px] rounded-md object-contain"
+        />
         <form onSubmit={submit} className="space-y-4">
           <div><Label>Nova senha</Label><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} /></div>
           <div><Label>Confirmar senha</Label><Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required /></div>

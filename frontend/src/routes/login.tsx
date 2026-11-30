@@ -74,11 +74,12 @@ function Login() {
     <main className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md border-border bg-card p-8">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-extrabold tracking-tight">
-            <span className="text-primary">ASTRO</span>
-            <span className="text-foreground">TUR</span>
-          </h1>
-          <p className="mt-1 text-xs uppercase tracking-[0.3em] text-muted-foreground">Patrimônio</p>
+          <img
+            src="/logo-grupo-astrotur.png"
+            alt="Grupo Astrotur"
+            className="mx-auto h-24 w-full max-w-[260px] rounded-md object-contain"
+          />
+          <p className="mt-3 text-xs uppercase tracking-[0.3em] text-muted-foreground">Portal Corporativo</p>
         </div>
 
         <div className="space-y-5 text-center">

@@ -47,11 +47,12 @@ function SignUp() {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-lg p-8 bg-card border-border">
         <div className="text-center mb-6">
-          <h1 className="text-2xl font-extrabold tracking-tight">
-            <span className="text-primary">ASTRO</span>
-            <span className="text-foreground">TUR</span>
-          </h1>
-          <p className="text-xs text-muted-foreground mt-1 uppercase tracking-widest">Criar conta</p>
+          <img
+            src="/logo-grupo-astrotur.png"
+            alt="Grupo Astrotur"
+            className="mx-auto h-20 w-full max-w-[220px] rounded-md object-contain"
+          />
+          <p className="text-xs text-muted-foreground mt-2 uppercase tracking-widest">Criar conta</p>
         </div>
 
         <form onSubmit={submit} className="space-y-3">

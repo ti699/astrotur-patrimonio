@@ -68,11 +68,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
     <div className="min-h-screen flex bg-background">
       <aside className="hidden md:flex w-64 flex-col bg-sidebar border-r border-sidebar-border">
         <div className="px-6 py-6 border-b border-sidebar-border">
-          <div className="text-2xl font-extrabold tracking-tight">
-            <span className="text-primary">ASTRO</span>
-            <span className="text-sidebar-foreground">TUR</span>
-          </div>
-          <div className="text-xs text-muted-foreground mt-1 uppercase tracking-widest">Patrimônio</div>
+          <img
+            src="/logo-grupo-astrotur.png"
+            alt="Grupo Astrotur"
+            className="h-16 w-full object-contain object-left"
+          />
+          <div className="mt-1 text-xs text-muted-foreground uppercase tracking-[0.22em]">Portal Corporativo</div>
         </div>
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {items.map((item) => {
@@ -124,9 +125,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-sidebar border-b border-sidebar-border px-4 py-3 flex items-center justify-between">
-        <div className="text-lg font-extrabold">
-          <span className="text-primary">ASTRO</span><span>TUR</span>
-        </div>
+        <img
+          src="/logo-grupo-astrotur.png"
+          alt="Grupo Astrotur"
+          className="h-9 w-32 object-contain object-left"
+        />
         <button onClick={handleLogout} disabled={loggingOut}
           className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground disabled:opacity-60"
           aria-label="Sair do sistema">

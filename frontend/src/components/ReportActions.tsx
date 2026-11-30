@@ -41,7 +41,11 @@ export function ReportActions({ title, filename, rows, columns }: {
           </DialogHeader>
           <div className="min-h-0 overflow-auto rounded-md border border-zinc-300 bg-white p-4 shadow-sm">
             <div className="mb-4 flex items-center justify-between border-b border-zinc-200 pb-3">
-              <div className="text-xl font-extrabold tracking-tight"><span className="text-red-700">ASTRO</span>TUR</div>
+              <img
+                src="/logo-grupo-astrotur.png"
+                alt="Grupo Astrotur"
+                className="h-12 w-40 rounded-sm object-contain object-left"
+              />
               <div className="text-xs text-zinc-500">Gerado em {new Date().toLocaleString("pt-BR")}</div>
             </div>
             <div className="overflow-x-auto" dangerouslySetInnerHTML={{ __html: gerarTabelaHTML(rows, columns) }} />
