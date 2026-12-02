@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path'; // <--- Importado para manipular os caminhos de arquivos
 import authRoutes from './routes/auth';
+import ssoRoutes from './routes/sso';
 import usersRoutes from './routes/users';
 import patrimoniosRoutes from './routes/patrimonios';
 import setoresRoutes from './routes/setores';
@@ -79,6 +80,7 @@ app.use('/uploads', authenticateCookie, authorizeUpload, express.static(path.joi
 
 // Registar Rotas da API
 app.use('/api/auth', authRoutes);
+app.use('/api/sso', ssoRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/patrimonios', authenticate, patrimoniosRoutes);
 app.use('/api/setores', authenticate, setoresRoutes);
