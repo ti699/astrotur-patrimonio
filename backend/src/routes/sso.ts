@@ -5,6 +5,50 @@ import { pool } from '../db';
 
 const router = Router();
 
+router.post('/sync-user', async (req, res) => {
+  const expectedSecret = process.env.PATRIMONIO_SSO_CLIENT_SECRET;
+  if (!expectedSecret) {
+    console.error('PATRIMONIO_SSO_CLIENT_SECRET não configurado');
+    return res.status(500).json({ message: 'Sincronização SSO não configurada' });
+  }
+
+  const receivedBuffer = Buffer.from(req.get('x-sso-secret') ?? '');
+  const expectedBuffer = Buffer.from(expectedSecret);
+  if (
+    receivedBuffer.length !== expectedBuffer.length ||
+    !timingSafeEqual(receivedBuffer, expectedBuffer)
+  ) {
+    return res.status(401).json({ message: 'Não autorizado' });
+  }
+
+  const email = typeof req.body?.email === 'string'
+    ? req.body.email.trim().toLowerCase()
+    : '';
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  const setor = typeof req.body?.setor === 'string' ? req.body.setor.trim() : '';
+  const active = req.body?.active;
+
+  if (!email || email.length > 255 || !email.includes('@')) {
+    return res.status(400).json({ message: 'E-mail inválido' });
+  }
+  if (!name || name.length > 255 || setor.length > 100 || typeof active !== 'boolean') {
+    return res.status(400).json({ message: 'Nome, setor e status válidos são obrigatórios' });
+  }
+
+  try {
+    await pool.query(
+      `UPDATE users
+       SET nome = $1, setor = $2, status = $3
+       WHERE LOWER(BTRIM(email)) = $4`,
+      [name, setor, active ? 'active' : 'inactive', email]
+    );
+    return res.status(200).json({ ok: true });
+  } catch (error) {
+    console.error('Erro ao sincronizar usuário via SSO:', error);
+    return res.status(500).json({ message: 'Erro ao sincronizar usuário' });
+  }
+});
+
 router.post('/delete-user', async (req, res) => {
   const expectedSecret = process.env.PATRIMONIO_SSO_CLIENT_SECRET;
   if (!expectedSecret) {
