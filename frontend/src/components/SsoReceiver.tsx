@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
-import { Loader2 } from "lucide-react";
-import axios from "axios";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { api } from "@/services/api";
 import { useAuth, type Profile } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { appPath } from "@/lib/utils";
 import type { SsoSearch } from "@/lib/sso";
 
@@ -13,15 +14,34 @@ function clearSession() {
   localStorage.removeItem("user");
 }
 
-function redirectToLogin(message: string) {
-  clearSession();
-  sessionStorage.setItem("astrotur:sso-error", message);
-  window.location.replace(appPath("/login"));
+const hubUrl = import.meta.env.VITE_HUB_URL?.trim() || "http://187.127.0.219:8080";
+
+function InvalidSsoLink() {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <CardTitle className="text-xl">Link ou sessão SSO inválida</CardTitle>
+          <CardDescription>
+            Este link pode ter expirado ou não ser mais válido. Acesse novamente pelo Hub para
+            iniciar uma nova sessão.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button type="button" className="w-full" onClick={() => window.location.assign(hubUrl)}>
+            <ArrowLeft />
+            Voltar para o Hub
+          </Button>
+        </CardContent>
+      </Card>
+    </main>
+  );
 }
 
 export function SsoReceiver({ ticket }: SsoSearch) {
   const { refreshProfile } = useAuth();
   const started = useRef(false);
+  const [invalidLink, setInvalidLink] = useState(false);
 
   useEffect(() => {
     if (started.current) return;
@@ -30,7 +50,8 @@ export function SsoReceiver({ ticket }: SsoSearch) {
 
     const finish = async () => {
       if (!ticket) {
-        redirectToLogin("O Hub não enviou o ticket de autenticação.");
+        clearSession();
+        setInvalidLink(true);
         return;
       }
 
@@ -42,16 +63,16 @@ export function SsoReceiver({ ticket }: SsoSearch) {
         await refreshProfile();
         window.location.replace(appPath("/"));
       } catch (error: unknown) {
-        const message =
-          axios.isAxiosError<{ message?: string }>(error) && error.response?.data?.message
-            ? error.response.data.message
-            : "Não foi possível concluir o login pelo Hub. Tente novamente.";
-        redirectToLogin(message);
+        console.error("Erro ao concluir autenticação SSO:", error);
+        clearSession();
+        setInvalidLink(true);
       }
     };
 
     void finish();
   }, [ticket, refreshProfile]);
+
+  if (invalidLink) return <InvalidSsoLink />;
 
   return (
     <div className="flex min-h-screen items-center justify-center">
