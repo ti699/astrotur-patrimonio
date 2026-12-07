@@ -12,11 +12,23 @@ import { RecordDetailsDialog } from "@/components/RecordDetailsDialog";
 
 export const Route = createFileRoute("/historico")({ component: Page });
 
+type HistoricoRow = {
+  id: string;
+  created_at: string;
+  acao: string;
+  descricao?: string | null;
+  usuario_nome?: string | null;
+  responsavel_nome?: string | null;
+  patrimonio_codigo?: string | null;
+  patrimonio_nome?: string | null;
+  patrimonios?: { codigo?: string | null; nome?: string | null } | null;
+};
+
 function Page() {
-  const [rows, setRows] = useState<any[]>([]);
-  const [selected, setSelected] = useState<any | null>(null);
+  const [rows, setRows] = useState<HistoricoRow[]>([]);
+  const [selected, setSelected] = useState<HistoricoRow | null>(null);
   useEffect(() => {
-    api.get("/historico", { params: { limit: 200 } })
+    api.get<HistoricoRow[]>("/historico", { params: { limit: 5000 } })
       .then(({ data }) => setRows(data ?? []))
       .catch(() => {});
   }, []);
@@ -27,23 +39,24 @@ function Page() {
         <div><h1 className="text-3xl font-bold flex items-center gap-3"><History className="h-7 w-7 text-primary" />Histórico</h1>
         <p className="text-sm text-muted-foreground">Histórico de alterações dos patrimônios</p></div>
         <ReportActions title="Relatório completo do Histórico" filename="relatorio-historico" rows={rows.map((h) => ({
-          data: new Date(h.created_at).toLocaleString("pt-BR"), patrimonio: `${h.patrimonios?.codigo ?? "—"} - ${h.patrimonios?.nome ?? "—"}`, acao: h.acao, descricao: h.descricao ?? "—", usuario: h.usuario_nome ?? "—",
+          data: new Date(h.created_at).toLocaleString("pt-BR"), patrimonio: `${h.patrimonios?.codigo ?? h.patrimonio_codigo ?? "—"} - ${h.patrimonios?.nome ?? h.patrimonio_nome ?? "—"}`, acao: h.acao, descricao: h.descricao ?? "—", usuario: h.usuario_nome ?? "—",
         }))} columns={[{ key: "data", label: "Data" }, { key: "patrimonio", label: "Patrimônio" }, { key: "acao", label: "Ação" }, { key: "descricao", label: "Descrição" }, { key: "usuario", label: "Usuário" }]} />
       </div>
       <Card className="p-0 bg-card border-border overflow-hidden">
         <Table>
           <TableHeader><TableRow>
             <TableHead>Data</TableHead><TableHead>Patrimônio</TableHead>
-            <TableHead>Ação</TableHead><TableHead>Descrição</TableHead><TableHead className="text-right">Detalhes</TableHead>
+            <TableHead>Ação</TableHead><TableHead>Descrição / motivo</TableHead><TableHead>Usuário</TableHead><TableHead className="text-right">Detalhes</TableHead>
           </TableRow></TableHeader>
           <TableBody>
-            {rows.length === 0 ? <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">Nenhum registro</TableCell></TableRow>
+            {rows.length === 0 ? <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Nenhum registro</TableCell></TableRow>
               : rows.map((h) => (
               <TableRow key={h.id}>
                 <TableCell className="text-xs">{new Date(h.created_at).toLocaleString("pt-BR")}</TableCell>
-                <TableCell className="font-mono text-primary text-xs">{h.patrimonios?.codigo} — {h.patrimonios?.nome}</TableCell>
+                <TableCell className="font-mono text-primary text-xs">{h.patrimonios?.codigo ?? h.patrimonio_codigo ?? "—"} — {h.patrimonios?.nome ?? h.patrimonio_nome ?? "—"}</TableCell>
                 <TableCell><Badge variant="outline">{h.acao}</Badge></TableCell>
-                <TableCell className="text-sm text-muted-foreground">{h.descricao}</TableCell>
+                <TableCell className="text-sm text-muted-foreground">{h.descricao ?? "—"}</TableCell>
+                <TableCell className="text-sm text-muted-foreground">{h.usuario_nome ?? "—"}</TableCell>
                 <TableCell className="text-right">
                   <Button variant="ghost" size="icon" aria-label="Ver detalhes do histórico" title="Ver detalhes" onClick={() => setSelected(h)}>
                     <Eye className="h-4 w-4" />
@@ -62,7 +75,8 @@ function Page() {
         details={selected ? [
           { label: "Data", value: selected.created_at ? new Date(selected.created_at).toLocaleString("pt-BR") : "—" },
           { label: "Ação", value: selected.acao },
-          { label: "Descrição", value: selected.descricao },
+          { label: "Motivo / descrição", value: selected.descricao ?? "—" },
+          { label: "Usuário", value: selected.usuario_nome ?? "Não informado" },
           { label: "Responsável", value: selected.responsavel_nome ?? "Não informado" },
         ] : []}
       />

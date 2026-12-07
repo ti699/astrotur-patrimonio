@@ -284,20 +284,58 @@ router.put('/:id', async (req: any, res) => {
 
 // DELETE /api/patrimonios/:id - Excluir património
 router.delete('/:id', async (req: any, res) => {
+  const motivo = typeof req.body?.motivo === 'string' ? req.body.motivo.trim() : '';
+  if (!motivo) {
+    return res.status(400).json({ message: 'O motivo da exclusão é obrigatório' });
+  }
+
+  let client: PoolClient | undefined;
   try {
     const access = await getPatrimonioAccess(req.auth);
+    client = await pool.connect();
+    await client.query('BEGIN');
     const scope = patrimonioScope(access, 'p', 2);
-    const result = await pool.query(
-      `DELETE FROM patrimonios AS p WHERE p.id = $1 AND ${scope.clause} RETURNING p.id`,
+    const patrimonio = await client.query(
+      `SELECT p.id, p.codigo, p.nome, p.categoria,
+        COALESCE(NULLIF(BTRIM(r.contato_email), ''), r.email) AS responsavel_email
+       FROM patrimonios p
+       LEFT JOIN responsaveis r ON r.id = p.responsavel_id
+       WHERE p.id = $1 AND ${scope.clause}
+       FOR UPDATE OF p`,
       [req.params.id, ...scope.values]
     );
-    if (result.rows.length === 0) {
+    if (patrimonio.rows.length === 0) {
+      await client.query('ROLLBACK');
       return res.status(404).json({ message: 'Património não encontrado' });
     }
+
+    const item = patrimonio.rows[0];
+    await client.query(
+      `UPDATE historico_patrimonio
+       SET patrimonio_codigo = $2, patrimonio_nome = $3, patrimonio_categoria = $4,
+           patrimonio_responsavel_email = $5
+       WHERE patrimonio_id = $1`,
+      [item.id, item.codigo, item.nome, item.categoria, item.responsavel_email]
+    );
+    await client.query(
+      `INSERT INTO historico_patrimonio (
+         patrimonio_id, patrimonio_codigo, patrimonio_nome, patrimonio_categoria,
+         patrimonio_responsavel_email, acao, descricao, usuario_id
+       ) VALUES ($1, $2, $3, $4, $5, 'Exclusão', $6, $7)`,
+      [
+        item.id, item.codigo, item.nome, item.categoria, item.responsavel_email,
+        motivo, req.auth?.id ?? null,
+      ]
+    );
+    await client.query('DELETE FROM patrimonios WHERE id = $1', [item.id]);
+    await client.query('COMMIT');
     res.status(204).end();
   } catch (error) {
+    if (client) await client.query('ROLLBACK');
     console.error(error);
     res.status(500).json({ message: 'Erro ao excluir património' });
+  } finally {
+    client?.release();
   }
 });
 

@@ -39,6 +39,7 @@ import {
   type PatrimonioTimelineEvent,
 } from "@/components/PatrimonioTimelineDialog";
 import { PatrimonioBaixaDialog } from "@/components/PatrimonioBaixaDialog";
+import { Textarea } from "@/components/ui/textarea";
 import axios from "axios";
 
 export const Route = createFileRoute("/patrimonios/")({ component: List });
@@ -130,6 +131,9 @@ function List() {
   const [timelineLoading, setTimelineLoading] = useState(false);
   const [timelineError, setTimelineError] = useState<string | null>(null);
   const [baixaPending, setBaixaPending] = useState(false);
+  const [deletingItem, setDeletingItem] = useState<Patrimonio | null>(null);
+  const [deleteReason, setDeleteReason] = useState("");
+  const [deletePending, setDeletePending] = useState(false);
 
   const [q, setQ] = useState("");
   const [fCat, setFCat] = useState<string>("all");
@@ -199,13 +203,18 @@ function List() {
     setPage(1);
   }, [q, fCat, fSetor, fEstado, fResp, fMin, fMax, fGar]);
 
-  const remove = async (id: string) => {
+  const remove = async (id: string, reason: string) => {
+    setDeletePending(true);
     try {
-      await api.delete(`/patrimonios/${id}`);
+      await api.delete(`/patrimonios/${id}`, { data: { motivo: reason } });
       toast.success("Item excluído");
-      load();
+      setDeletingItem(null);
+      setDeleteReason("");
+      await load();
     } catch (error: unknown) {
       toast.error(apiErrorMessage(error, "Erro ao excluir o item"));
+    } finally {
+      setDeletePending(false);
     }
   };
 
@@ -555,9 +564,23 @@ function List() {
                           />
                         )}
                         {canDelete && (
-                          <AlertDialog>
+                          <AlertDialog
+                            open={deletingItem?.id === i.id}
+                            onOpenChange={(open) => {
+                              if (!open) {
+                                setDeletingItem(null);
+                                setDeleteReason("");
+                              }
+                            }}
+                          >
                             <AlertDialogTrigger asChild>
-                              <button className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-destructive">
+                              <button
+                                className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-destructive"
+                                onClick={() => {
+                                  setDeletingItem(i);
+                                  setDeleteReason("");
+                                }}
+                              >
                                 <Trash2 className="h-4 w-4" />
                               </button>
                             </AlertDialogTrigger>
@@ -566,16 +589,31 @@ function List() {
                                 <AlertDialogTitle>Excluir patrimônio?</AlertDialogTitle>
                                 <AlertDialogDescription>
                                   Esta ação não pode ser desfeita. O item "{i.nome}" será removido
-                                  permanentemente.
+                                  permanentemente e a exclusão ficará registrada no histórico.
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
+                              <label htmlFor={`motivo-exclusao-${i.id}`} className="text-sm font-medium">
+                                Motivo da exclusão *
+                              </label>
+                              <Textarea
+                                id={`motivo-exclusao-${i.id}`}
+                                value={deleteReason}
+                                onChange={(event) => setDeleteReason(event.target.value)}
+                                placeholder="Informe o motivo da exclusão..."
+                                maxLength={2000}
+                                disabled={deletePending}
+                              />
                               <AlertDialogFooter>
-                                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                <AlertDialogCancel disabled={deletePending}>Cancelar</AlertDialogCancel>
                                 <AlertDialogAction
-                                  onClick={() => remove(i.id)}
+                                  disabled={!deleteReason.trim() || deletePending}
+                                  onClick={(event) => {
+                                    event.preventDefault();
+                                    void remove(i.id, deleteReason);
+                                  }}
                                   className="bg-destructive"
                                 >
-                                  Excluir
+                                  {deletePending ? "Excluindo..." : "Excluir"}
                                 </AlertDialogAction>
                               </AlertDialogFooter>
                             </AlertDialogContent>
