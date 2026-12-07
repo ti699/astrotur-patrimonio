@@ -17,6 +17,13 @@ type Props = {
   onModelosChange: (modelos: PatrimonioModelo[]) => void;
 };
 
+const gerarIdModelo = () => {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `modelo-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+};
+
 export function PatrimonioModelosDialog({ modelos, onModelosChange }: Props) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<PatrimonioModelo | null>(null);
@@ -44,7 +51,7 @@ export function PatrimonioModelosDialog({ modelos, onModelosChange }: Props) {
   const novoModelo = () => {
     setDeletingId(null);
     setDraft({
-      id: crypto.randomUUID(),
+      id: gerarIdModelo(),
       nome: "",
       categoria: "TI",
       subcategoria: "Notebooks",
