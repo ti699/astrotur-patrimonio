@@ -16,7 +16,7 @@ import adminRoutes from './routes/admin';
 import documentosRoutes from './routes/documentos';
 import uploadRoutes from './routes/upload'; // <--- Rota de upload criada com Multer
 import { authenticate, authenticateCookie } from './middleware/auth';
-import { pool } from './db';
+import { ensureHistoricoSchema, pool } from './db';
 import { getPatrimonioAccess, patrimonioScope } from './utils/patrimonioAccess';
 
 if (!process.env.DATABASE_URL) {
@@ -99,6 +99,13 @@ app.get('/api/health', (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor backend a rodar na porta ${PORT}`);
-});
+ensureHistoricoSchema()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`🚀 Servidor backend a rodar na porta ${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error('Erro ao preparar o esquema do histórico:', error);
+    process.exit(1);
+  });

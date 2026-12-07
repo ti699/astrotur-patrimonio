@@ -27,10 +27,11 @@ type HistoricoRow = {
 function Page() {
   const [rows, setRows] = useState<HistoricoRow[]>([]);
   const [selected, setSelected] = useState<HistoricoRow | null>(null);
+  const [loadError, setLoadError] = useState(false);
   useEffect(() => {
     api.get<HistoricoRow[]>("/historico", { params: { limit: 5000 } })
       .then(({ data }) => setRows(data ?? []))
-      .catch(() => {});
+      .catch(() => setLoadError(true));
   }, []);
 
   return (
@@ -49,7 +50,8 @@ function Page() {
             <TableHead>Ação</TableHead><TableHead>Descrição / motivo</TableHead><TableHead>Usuário</TableHead><TableHead className="text-right">Detalhes</TableHead>
           </TableRow></TableHeader>
           <TableBody>
-            {rows.length === 0 ? <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Nenhum registro</TableCell></TableRow>
+            {loadError ? <TableRow><TableCell colSpan={6} role="alert" className="text-center text-destructive py-8">Não foi possível carregar o histórico.</TableCell></TableRow>
+              : rows.length === 0 ? <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Nenhum registro</TableCell></TableRow>
               : rows.map((h) => (
               <TableRow key={h.id}>
                 <TableCell className="text-xs">{new Date(h.created_at).toLocaleString("pt-BR")}</TableCell>
