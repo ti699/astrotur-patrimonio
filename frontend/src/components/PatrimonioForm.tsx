@@ -95,10 +95,7 @@ export function PatrimonioForm({ initial, onSaved }: Props) {
       subcategoria: preset.subcategoria,
       marca: preset.marca,
       modelo: preset.modelo,
-      specs: {
-        ...(current.specs ?? {}),
-        ...preset.specs,
-      },
+      specs: { ...preset.specs },
     }));
   };
 
@@ -216,7 +213,12 @@ export function PatrimonioForm({ initial, onSaved }: Props) {
               <Input value={form.nome} onChange={(e) => set("nome", e.target.value)} required />
             </Field>
             <Field label="Categoria *">
-              <Select value={form.categoria} onValueChange={(v) => { set("categoria", v); set("subcategoria", ""); set("specs", {}); }}>
+              <Select value={form.categoria} onValueChange={(v) => {
+                setSelectedModeloId("manual");
+                set("categoria", v);
+                set("subcategoria", "");
+                set("specs", {});
+              }}>
                 <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                 <SelectContent>
                   {Object.keys(CATEGORIAS).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
@@ -224,7 +226,11 @@ export function PatrimonioForm({ initial, onSaved }: Props) {
               </Select>
             </Field>
             <Field label="Subcategoria">
-              <Select value={form.subcategoria || ""} onValueChange={(v) => { set("subcategoria", v); set("specs", {}); }} disabled={!form.categoria}>
+              <Select value={form.subcategoria || ""} onValueChange={(v) => {
+                setSelectedModeloId("manual");
+                set("subcategoria", v);
+                set("specs", {});
+              }} disabled={!form.categoria}>
                 <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                 <SelectContent>
                   {subcats.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
