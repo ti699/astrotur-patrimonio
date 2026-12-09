@@ -1,3 +1,5 @@
+export type PatrimonioModeloSpec = string | number | boolean | null;
+
 export type PatrimonioModelo = {
   id: string;
   nome: string;
@@ -5,14 +7,7 @@ export type PatrimonioModelo = {
   subcategoria: string;
   marca: string;
   modelo: string;
-  specs: {
-    processador?: string;
-    ram_gb?: number | null;
-    ram_tipo?: string;
-    armaz_tipo?: string;
-    armaz_gb?: number | null;
-    so?: string;
-  };
+  specs: Record<string, PatrimonioModeloSpec>;
 };
 
 export const DEFAULT_PATRIMONIO_MODELOS: PatrimonioModelo[] = [

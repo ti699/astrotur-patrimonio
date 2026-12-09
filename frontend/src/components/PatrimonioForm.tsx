@@ -97,12 +97,7 @@ export function PatrimonioForm({ initial, onSaved }: Props) {
       modelo: preset.modelo,
       specs: {
         ...(current.specs ?? {}),
-        processador: preset.specs.processador ?? "",
-        ram_gb: preset.specs.ram_gb ?? null,
-        ram_tipo: preset.specs.ram_tipo ?? "",
-        armaz_tipo: preset.specs.armaz_tipo ?? "",
-        armaz_gb: preset.specs.armaz_gb ?? null,
-        so: preset.specs.so ?? "",
+        ...preset.specs,
       },
     }));
   };

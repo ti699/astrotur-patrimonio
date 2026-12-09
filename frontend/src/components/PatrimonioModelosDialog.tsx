@@ -7,8 +7,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DynamicSpecsFields } from "@/components/DynamicSpecsFields";
 import { CATEGORIAS, type Categoria } from "@/lib/categorias";
-import type { PatrimonioModelo } from "@/lib/patrimonioModelos";
+import type { PatrimonioModelo, PatrimonioModeloSpec } from "@/lib/patrimonioModelos";
 import { toast } from "sonner";
 import { Pencil, Plus, Save, Trash2 } from "lucide-react";
 
@@ -93,7 +94,7 @@ export function PatrimonioModelosDialog({ modelos, onModelosChange }: Props) {
     setDraft((current) => current ? { ...current, [key]: value } : current);
   };
 
-  const updateSpec = (key: keyof PatrimonioModelo["specs"], value: string | number | null) => {
+  const updateSpec = (key: string, value: PatrimonioModeloSpec) => {
     setDraft((current) => current
       ? { ...current, specs: { ...current.specs, [key]: value } }
       : current);
@@ -194,7 +195,7 @@ export function PatrimonioModelosDialog({ modelos, onModelosChange }: Props) {
                   <Select
                     value={draft.categoria}
                     onValueChange={(value) => setDraft((current) => current
-                      ? { ...current, categoria: value, subcategoria: "" }
+                      ? { ...current, categoria: value, subcategoria: "", specs: {} }
                       : current)}
                   >
                     <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
@@ -207,7 +208,12 @@ export function PatrimonioModelosDialog({ modelos, onModelosChange }: Props) {
                 </div>
                 <div className="space-y-1.5">
                   <Label>Subcategoria *</Label>
-                  <Select value={draft.subcategoria} onValueChange={(value) => updateDraft("subcategoria", value)}>
+                  <Select
+                    value={draft.subcategoria}
+                    onValueChange={(value) => setDraft((current) => current
+                      ? { ...current, subcategoria: value, specs: {} }
+                      : current)}
+                  >
                     <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                     <SelectContent>
                       {subcategorias.map((subcategoria) => (
@@ -224,53 +230,14 @@ export function PatrimonioModelosDialog({ modelos, onModelosChange }: Props) {
                   <Label>Modelo</Label>
                   <Input value={draft.modelo} onChange={(event) => updateDraft("modelo", event.target.value)} />
                 </div>
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label>Processador</Label>
-                  <Input value={draft.specs.processador ?? ""} onChange={(event) => updateSpec("processador", event.target.value)} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>RAM (GB)</Label>
-                  <Input
-                    type="number"
-                    min="0"
-                    value={draft.specs.ram_gb ?? ""}
-                    onChange={(event) => updateSpec("ram_gb", event.target.value === "" ? null : Number(event.target.value))}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Tipo de RAM</Label>
-                  <Select value={draft.specs.ram_tipo || ""} onValueChange={(value) => updateSpec("ram_tipo", value === "none" ? "" : value)}>
-                    <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">Nenhum</SelectItem>
-                      {["DDR3", "DDR4", "DDR5"].map((tipo) => <SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Armazenamento</Label>
-                  <Select value={draft.specs.armaz_tipo || ""} onValueChange={(value) => updateSpec("armaz_tipo", value === "none" ? "" : value)}>
-                    <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">Nenhum</SelectItem>
-                      {["HD", "SSD SATA", "SSD NVMe"].map((tipo) => <SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Capacidade (GB)</Label>
-                  <Input
-                    type="number"
-                    min="0"
-                    value={draft.specs.armaz_gb ?? ""}
-                    onChange={(event) => updateSpec("armaz_gb", event.target.value === "" ? null : Number(event.target.value))}
-                  />
-                </div>
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label>Sistema operacional</Label>
-                  <Input value={draft.specs.so ?? ""} onChange={(event) => updateSpec("so", event.target.value)} />
-                </div>
               </div>
+              {draft.subcategoria && (
+                <DynamicSpecsFields
+                  subcategoria={draft.subcategoria}
+                  values={draft.specs}
+                  onChange={updateSpec}
+                />
+              )}
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => setDraft(null)} disabled={saving}>Cancelar</Button>
                 <Button type="submit" disabled={saving || !draft.nome.trim() || !draft.subcategoria}>

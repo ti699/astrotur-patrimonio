@@ -22,7 +22,6 @@ function isValidPatrimonioModelos(value: unknown): boolean {
   if (!Array.isArray(value)) return false;
   const ids = new Set<string>();
   const names = new Set<string>();
-  const specKeys = new Set(['processador', 'ram_gb', 'ram_tipo', 'armaz_tipo', 'armaz_gb', 'so']);
 
   for (const item of value) {
     if (!isRecord(item) || !isRecord(item.specs)) return false;
@@ -41,12 +40,13 @@ function isValidPatrimonioModelos(value: unknown): boolean {
     names.add(normalizedName);
 
     for (const [key, spec] of Object.entries(specs)) {
-      if (!specKeys.has(key)) return false;
-      if (key === 'ram_gb' || key === 'armaz_gb') {
-        if (spec !== null && (typeof spec !== 'number' || !Number.isFinite(spec))) return false;
-      } else if (typeof spec !== 'string') {
-        return false;
-      }
+      if (!/^[a-zA-Z0-9_]{1,100}$/.test(key)) return false;
+      if (
+        spec !== null &&
+        typeof spec !== 'string' &&
+        typeof spec !== 'boolean' &&
+        (typeof spec !== 'number' || !Number.isFinite(spec))
+      ) return false;
     }
   }
   return true;
